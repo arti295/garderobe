@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Garderobe</title>
+<meta name="description" content="Weiterleitung zur privaten Garderobe-App.">
+<style>
+/* Hallmark · scope: component · redirect stub for the Garderobe app · theme: app tokens (by project) */
+/* critique: one message, one fallback action; nothing else on screen */
+:root {
+  --c-bg: #f4f4f4; --c-text: #1a1a1a; --c-text-muted: #575757;
+  --c-accent: #2e5e48; --c-on-accent: #ffffff; --c-danger: #a8322a;
+  --ff-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --c-bg: #121212; --c-text: #f2f2f2; --c-text-muted: #b8b8b8;
+          --c-accent: #8cc4a6; --c-on-accent: #0d2117; --c-danger: #f0978f; }
+}
+html, body { overflow-x: clip; margin: 0; }
+body { background: var(--c-bg); color: var(--c-text); font-family: var(--ff-sans);
+       font-size: 17px; line-height: 1.5; min-height: 100svh; display: grid; place-items: center; }
+main { max-width: 22rem; padding: 2rem 1.25rem; }
+h1 { text-wrap: balance; font-size: 1.5rem; font-weight: 600; margin: 0 0 .5rem; overflow-wrap: break-word; min-width: 0; }
+p { margin: 0 0 1.25rem; color: var(--c-text-muted); }
+#err { color: var(--c-danger); }
+a.btn { display: inline-flex; align-items: center; min-height: 48px; padding: 0 1.25rem; border-radius: 10px;
+        background: var(--c-accent); color: var(--c-on-accent); font-weight: 600; text-decoration: none;
+        transition: opacity .15s; }
+a.btn:hover { opacity: .9; } a.btn:active { opacity: .8; }
+a.btn:focus-visible { outline: 3px solid var(--c-text); outline-offset: 3px; transition: none; }
+[hidden] { display: none !important; }
+@media (prefers-reduced-motion: reduce) { a.btn { transition: none; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>Garderobe wird geöffnet</h1>
+  <p id="msg">Einen Moment, du wirst weitergeleitet.</p>
+  <p id="err" hidden>Die App ist gerade nicht erreichbar. Versuch es in ein paar Minuten noch einmal.</p>
+  <a class="btn" id="go" href="#" hidden>Garderobe öffnen</a>
+  <noscript><p>Bitte JavaScript einschalten, dann geht es weiter.</p></noscript>
+</main>
+<script>
+(function () {
+  var q = location.search || "";
+  var path = q.indexOf("code=") >= 0 ? "/beitreten" : "/";
+  function show(url) {
+    var target = url.replace(/\/$/, "") + path + q;
+    var a = document.getElementById("go");
+    a.href = target; a.hidden = false;
+    location.replace(target);
+  }
+  function fail() {
+    document.getElementById("msg").hidden = true;
+    document.getElementById("err").hidden = false;
+  }
+  function get(src) {
+    return fetch(src, { cache: "no-store" }).then(function (r) {
+      if (!r.ok) throw 0; return r.json();
+    }).then(function (j) {
+      if (!j || !/^https:\/\/[a-z0-9-]+\.trycloudflare\.com\/?$/.test(j.url)) throw 0; return j.url;
+    });
+  }
+  get("url.json?t=" + Date.now())
+    .catch(function () { return get("https://raw.githubusercontent.com/arti295/garderobe/main/url.json?t=" + Date.now()); })
+    .then(show, fail);
+})();
+</script>
+</body>
+</html>
