@@ -10,6 +10,7 @@
 <style>
 /* Hallmark · scope: component · redirect stub for the Garderobe app · theme: app tokens (by project) */
 /* critique: one message, one fallback action; nothing else on screen */
+/* 2026-12-02: ?reset=<code> -> /passwort-neu?code=<code> (Passwort vergessen) */
 :root {
   --c-bg: #f4f4f4; --c-text: #1a1a1a; --c-text-muted: #575757;
   --c-accent: #2e5e48; --c-on-accent: #ffffff; --c-danger: #a8322a;
@@ -47,6 +48,13 @@ a.btn:focus-visible { outline: 3px solid var(--c-text); outline-offset: 3px; tra
 (function () {
   var q = location.search || "";
   var path = q.indexOf("code=") >= 0 ? "/beitreten" : "/";
+  // Passwort vergessen: ?reset=<code> fuehrt auf /passwort-neu?code=<code> (nur Hex-Ziffern und Bindestriche)
+  var reset = new URLSearchParams(q).get("reset");
+  if (reset !== null) {
+    reset = reset.replace(/[^0-9a-fA-F-]/g, "").slice(0, 64);
+    path = "/passwort-neu";
+    q = reset ? "?code=" + reset : "";
+  }
   function show(url) {
     var target = url.replace(/\/$/, "") + path + q;
     var a = document.getElementById("go");
